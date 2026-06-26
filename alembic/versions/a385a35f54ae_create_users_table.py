@@ -6,7 +6,7 @@ Create Date: 2026-06-25 11:43:50.838758
 
 """
 from typing import Sequence, Union
-
+from sqlalchemy.dialects import postgresql
 from alembic import op
 import sqlalchemy as sa
 
@@ -25,7 +25,7 @@ def upgrade() -> None:
         "users",
         sa.Column(
             "id",
-            sa.dialects.postgresql.UUID(as_uuid=True),
+            postgresql.UUID(as_uuid=True),
             primary_key=True,
             server_default=sa.text("gen_random_uuid()"),
         ),
