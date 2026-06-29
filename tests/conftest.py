@@ -1,0 +1,43 @@
+import random
+import uuid
+
+import pytest
+
+from src.db import create_db_pool
+from src.repositories.user_repo import UserRepository
+from src.repositories.task_repo import TaskRepository
+from src.repositories.execution_repo import ExecutionRepository
+from src.repositories.agent_run_repo import AgentRunRepository
+from src.repositories.memory_repo import MemoryRepository
+
+
+def unique_email() -> str:
+    return f"test_{uuid.uuid4().hex[:8]}@example.com"
+
+
+def fake_embedding(seed: int) -> list[float]:
+    random.seed(seed)
+    return [random.uniform(-1, 1) for _ in range(1536)]
+
+
+@pytest.fixture
+async def db_pool():
+    pool = await create_db_pool()
+    yield pool
+    await pool.close()
+
+
+@pytest.fixture
+async def test_user(db_pool):
+    repo = UserRepository(db_pool)
+    user = await repo.create_user(unique_email(), f"hash_{uuid.uuid4().hex[:8]}")
+    yield user
+    await repo.execute("DELETE FROM users WHERE id = $1", user.id)
+
+
+@pytest.fixture
+async def test_task(test_user, db_pool):
+    repo = TaskRepository(db_pool)
+    task = await repo.create(str(test_user.id), "some task description")
+    yield task
+    await repo.execute("DELETE FROM tasks WHERE id = $1", task.id)
