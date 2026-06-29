@@ -7,3 +7,6 @@ __pycache__/
 dist/
 .coverage
 htmlcov/
+ideas.md
+roadmap.md
+desc.md

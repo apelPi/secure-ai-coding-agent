@@ -1,14 +1,12 @@
 import random
 import uuid
 
+import pytest_asyncio
 import pytest
 
 from src.db import create_db_pool
 from src.repositories.user_repo import UserRepository
 from src.repositories.task_repo import TaskRepository
-from src.repositories.execution_repo import ExecutionRepository
-from src.repositories.agent_run_repo import AgentRunRepository
-from src.repositories.memory_repo import MemoryRepository
 
 
 def unique_email() -> str:
@@ -20,14 +18,24 @@ def fake_embedding(seed: int) -> list[float]:
     return [random.uniform(-1, 1) for _ in range(1536)]
 
 
-@pytest.fixture
+
+def pytest_collection_modifyitems(items):
+    for item in items:
+        item.own_markers = [
+            m for m in item.own_markers
+            if m.name != "asyncio"
+        ]
+        item.add_marker(pytest.mark.asyncio(loop_scope="session"))
+
+
+@pytest_asyncio.fixture(scope="session", loop_scope = "session")
 async def db_pool():
     pool = await create_db_pool()
     yield pool
     await pool.close()
 
 
-@pytest.fixture
+@pytest_asyncio.fixture
 async def test_user(db_pool):
     repo = UserRepository(db_pool)
     user = await repo.create_user(unique_email(), f"hash_{uuid.uuid4().hex[:8]}")
@@ -35,7 +43,7 @@ async def test_user(db_pool):
     await repo.execute("DELETE FROM users WHERE id = $1", user.id)
 
 
-@pytest.fixture
+@pytest_asyncio.fixture
 async def test_task(test_user, db_pool):
     repo = TaskRepository(db_pool)
     task = await repo.create(str(test_user.id), "some task description")
