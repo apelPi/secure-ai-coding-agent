@@ -79,3 +79,17 @@ class DockerExecutor:
                     container.remove(force=True)
                 except Exception:
                     pass
+
+    async def run_code(self, code: str, timeout_s: int = 10) -> ExecutionResult:
+            """
+            Asynchronously runs code in the Docker sandbox without blocking the event loop.
+            """
+            loop = asyncio.get_running_loop()
+            
+            # Notice how we pass the function reference, THEN the arguments separately
+            return await loop.run_in_executor(
+                None,                  # None uses the default ThreadPoolExecutor
+                self._run_code_sync,   # Function reference (NO parentheses)
+                code,                  # Argument 1
+                timeout_s              # Argument 2
+            )
