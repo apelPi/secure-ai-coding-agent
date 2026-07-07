@@ -41,6 +41,11 @@ class DockerExecutor:
                 # Network & User isolation
                 network_disabled=True,
                 user="65534:65534",          # nobody:nogroup
+
+                security_opt = [
+                    "no-new-privileges: true",
+                    "seccomp: [src/execution/seccomp_profile.json]"
+                ],
                 
                 # Execution handling
                 detach=True,
