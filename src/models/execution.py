@@ -14,3 +14,11 @@ class Execution(BaseModel):
     timed_out: bool
     duration_ms: int | None = None
     created_at : datetime 
+
+class ExecutionResult(BaseModel):
+    stdout: str
+    stderr: str
+    exit_code: int
+    duration_ms: int
+    timed_out: bool = False
+    container_id: str

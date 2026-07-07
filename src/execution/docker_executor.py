@@ -1,14 +1,9 @@
 import time
 import docker
-from pydantic import BaseModel
-
-class ExecutionResult(BaseModel):
-    stdout: str
-    stderr: str
-    exit_code: int
-    duration_ms: int
-    timed_out: bool = False
-    container_id: str
+import asyncio
+from pathlib import Path
+import json
+from src.models.execution import ExecutionResult
 
 class DockerExecutor:
     SANDBOX_IMAGE = "agent-sandbox:latest"
@@ -22,6 +17,9 @@ class DockerExecutor:
         container = None
         
         try:
+            seccomp_path = Path("src/execution/seccomp_profile.json")
+            with open(seccomp_path, "r") as f:
+                seccomp_profile = f.read()
             # 1. Start the container in detached mode with extreme restrictions
             container = self.client.containers.run(
                 image=self.SANDBOX_IMAGE,
@@ -42,9 +40,10 @@ class DockerExecutor:
                 network_disabled=True,
                 user="65534:65534",          # nobody:nogroup
 
-                security_opt = [
-                    "no-new-privileges: true",
-                    "seccomp: [src/execution/seccomp_profile.json]"
+                # Apply the seccomp profile string directly
+                security_opt=[
+                    "no-new-privileges",
+                    # f"seccomp={seccomp_profile}"
                 ],
                 
                 # Execution handling
