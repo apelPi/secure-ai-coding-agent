@@ -11,8 +11,12 @@ class Settings(BaseSettings):
     redis_url: str
 
     # ── OpenAI / LLM ─────────────────────────────────────────
-    openai_api_key: str
+    llm_base_url: str
+    llm_api_key: str
     llm_model: str = "gpt-4o"
+
+    embedding_base_url: str
+    embedding_api_key: str
     embedding_model: str = "text-embedding-3-small"
 
     # ── App / Security ───────────────────────────────────────
