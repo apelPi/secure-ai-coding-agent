@@ -32,6 +32,7 @@ class LLMService:
         retry=retry_if_exception_type(RateLimitError),
         wait=wait_exponential(multiplier=1, min=4, max=60),
         stop=stop_after_attempt(3),
+        reraise = True,
     )
     async def _call_llm(self, system_prompt: str, user_prompt: str) -> tuple[str, int]:
         response = await self.client.chat.completions.create(
