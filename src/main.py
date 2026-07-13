@@ -7,20 +7,16 @@ from fastapi import FastAPI
 from src.config import settings
 from src.db import create_db_pool
 
+from src.services.event_bus import EventBus
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # ── STARTUP ──────────────────────────────────────────────
-    # Single connection for now — U06 replaces this with a real pool
     app.state.db_pool = await create_db_pool()
     app.state.redis = redis.from_url(settings.redis_url)
-
-    yield  # app serves requests here
-
-    # ── SHUTDOWN ─────────────────────────────────────────────
+    app.state.event_bus = EventBus(app.state.redis)
+    yield
     await app.state.db_pool.close()
     await app.state.redis.close()
-
 
 app = FastAPI(title="Secure AI Coding Agent", lifespan=lifespan)
 
