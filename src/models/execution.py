@@ -16,9 +16,9 @@ class Execution(BaseModel):
     created_at : datetime 
 
 class ExecutionResult(BaseModel):
-    stdout: str
-    stderr: str
+    stdout: str | None
+    stderr: str | None
     exit_code: int
     duration_ms: int
     timed_out: bool = False
-    container_id: str
+    container_id: str | None
