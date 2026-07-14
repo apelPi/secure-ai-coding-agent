@@ -2,12 +2,15 @@ from contextlib import asynccontextmanager
 
 import asyncpg
 import redis.asyncio as redis
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 
 from src.config import settings
 from src.db import create_db_pool
 
 from src.services.event_bus import EventBus
+
+from src.dependencies import get_current_user
+from src.models.user import User
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -41,3 +44,8 @@ async def health_check():
     overall_status = "ok" if all(v == "ok" for v in services.values()) else "degraded"
 
     return {"status": overall_status, "services": services}
+
+
+@app.get("/whoami")
+async def whoami(user: User = Depends(get_current_user)):
+    return {"user_id": str(user.id), "email": user.email}
