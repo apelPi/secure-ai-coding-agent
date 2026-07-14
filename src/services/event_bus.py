@@ -25,4 +25,4 @@ class EventBus:
                     yield json.loads(message["data"])
         finally:
             await pubsub.unsubscribe(channel)
-            await pubsub.close()
+            await pubsub.aclose()

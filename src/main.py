@@ -16,7 +16,7 @@ async def lifespan(app: FastAPI):
     app.state.event_bus = EventBus(app.state.redis)
     yield
     await app.state.db_pool.close()
-    await app.state.redis.close()
+    await app.state.redis.aclose()
 
 app = FastAPI(title="Secure AI Coding Agent", lifespan=lifespan)
 

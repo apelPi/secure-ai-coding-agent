@@ -3,10 +3,14 @@ import uuid
 
 import pytest_asyncio
 import pytest
+import redis.asyncio as aioredis
+
 
 from src.db import create_db_pool
 from src.repositories.user_repo import UserRepository
 from src.repositories.task_repo import TaskRepository
+
+from src.config import settings
 
 
 def unique_email() -> str:
@@ -49,3 +53,9 @@ async def test_task(test_user, db_pool):
     task = await repo.create(str(test_user.id), "some task description")
     yield task
     await repo.execute("DELETE FROM tasks WHERE id = $1", task.id)
+
+@pytest_asyncio.fixture(scope="session", loop_scope="session")
+async def redis_client():
+    client = aioredis.from_url(settings.redis_url)
+    yield client
+    await client.close()

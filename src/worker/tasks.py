@@ -45,7 +45,7 @@ async def run_orchestrator(task_id: str) -> None:
         await agent_orchestrator.run(task_id)
     finally:
         await db_pool.close()
-        await redis_client.close()
+        await redis_client.aclose()
 
 
 @celery_app.task(name="run_agent_task")
