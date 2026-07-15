@@ -10,6 +10,7 @@ from src.db import create_db_pool
 from src.services.event_bus import EventBus
 
 from src.dependencies import get_current_user
+from src.dependencies import check_rate_limit
 from src.models.user import User
 
 @asynccontextmanager
@@ -49,3 +50,7 @@ async def health_check():
 @app.get("/whoami")
 async def whoami(user: User = Depends(get_current_user)):
     return {"user_id": str(user.id), "email": user.email}
+
+@app.get("/rl-test")
+async def rl_test(user: User = Depends(get_current_user), _: None = Depends(check_rate_limit)):
+    return {"ok": True, "user_id": str(user.id)}
