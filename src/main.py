@@ -11,6 +11,7 @@ from src.services.event_bus import EventBus
 
 from src.dependencies import get_current_user
 from src.dependencies import check_rate_limit
+from src.api.tasks import router as tasks_router
 from src.models.user import User
 
 @asynccontextmanager
@@ -23,7 +24,7 @@ async def lifespan(app: FastAPI):
     await app.state.redis.aclose()
 
 app = FastAPI(title="Secure AI Coding Agent", lifespan=lifespan)
-
+app.include_router(tasks_router)
 
 @app.get("/health")
 async def health_check():
